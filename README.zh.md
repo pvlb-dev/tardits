@@ -4,7 +4,7 @@
 
 🇬🇧 [English](README.md) | 🇩🇪 [Deutsch](README.de.md) | 🇨🇿 [Čeština](README.cs.md) | 🇨🇳 **中文** | 🇷🇺 [Русский](README.ru.md)
 
-<a href="https://git.pvlb.dev/ml-lab/tardits"><img src="https://pvlb.dev/favicon.svg" width="16" height="16" /> 主仓库 - https://git.pvlb.dev/ml-lab/tardits</a><br>
+<a href="https://git.pvlb.dev/ml-lab/tardits"><img src="https://pvlb.dev/static/img/favicon.svg" width="16" height="16" /> 主仓库 - https://git.pvlb.dev/ml-lab/tardits</a><br>
 <small><GitHub 镜像: <a href="https://github.com/pvlb-dev/tardits" target="_blank">https://github.com/pvlb-dev/tardits</a>></small>
 
 > 本文是 v0.3.0 的简体中文译本；英文 README 为权威版本，请以 [README.md](README.md) 为准。
@@ -430,7 +430,7 @@ options:
 - [x] **FineWeb 证据：** 11M/33M/45M RAT 对比 11M/48M RealGPT，包含数据顺序重跑与对称的学习率处理：RAT33 3e-4/34k 均值 1.2361 对 Real48 1e-4/36k 均值 1.2355，且 RAT 参数少 31%。历史 RAT L1 行早于 #23；长程 RAT33 这一对是 #23-clean 的。
 - [x] **当前的零结果：** NIAH 相邻复制对照组对 RAT 和 RealGPT 都失败；扩展与更好的 NIAH 测试正在进行，因此目前尚无长上下文检索的声明。
 - [x] **CLI + 配置：** 面向 real、hyper、rat 的 `ttrain` / `tgen`；MLflow 追踪。
-- [ ] **PyPI 0.3.0：** release 仓库移植在 #1 中跟踪。
+- [x] **PyPI 0.3.0：** release 仓库移植在 #1 中跟踪。
 
 <br>
 
