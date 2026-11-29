@@ -4,7 +4,7 @@
 
 🇬🇧 **English** | 🇩🇪 [Deutsch](README.de.md) | 🇨🇿 [Čeština](README.cs.md) | 🇨🇳 [中文](README.zh.md) | 🇷🇺 [Русский](README.ru.md)
 
-<a href="https://git.pvlb.dev/ml-lab/tardits"><img src="https://pvlb.dev/favicon.svg" width="16" height="16" /> Home repo - https://git.pvlb.dev/ml-lab/tardits</a><br>
+<a href="https://git.pvlb.dev/ml-lab/tardits"><img src="https://pvlb.dev/static/img/favicon.svg" width="16" height="16" /> Home repo - https://git.pvlb.dev/ml-lab/tardits</a><br>
 <small><GitHub mirror: <a href="https://github.com/pvlb-dev/tardits" target="_blank">https://github.com/pvlb-dev/tardits</a>></small>
 
 ---
@@ -456,7 +456,7 @@ options:
 - [x] **FineWeb evidence:** 11M/33M/45M RAT vs 11M/48M RealGPT, including the data-order rerun and symmetric LR treatment: RAT33 3e-4/34k mean 1.2361 vs Real48 1e-4/36k mean 1.2355, with 31% fewer RAT parameters. Historical RAT L1 rows are pre-#23; the long-run RAT33 pair is #23-clean.
 - [x] **Current nulls:** NIAH adjacent-copy control fails for both RAT and RealGPT; scaling and better NIAH tests are in progress, so no long-context retrieval claim yet.
 - [x] **CLI + configs:** `ttrain` / `tgen` for real, hyper, rat; MLflow tracking.
-- [ ] **PyPI 0.3.0:** release repo port is tracked in #1.
+- [x] **PyPI 0.3.0:** release repo port is tracked in #1.
 
 <br>
 
