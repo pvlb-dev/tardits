@@ -4,7 +4,7 @@
 
 🇬🇧 [English](README.md) | 🇩🇪 [Deutsch](README.de.md) | 🇨🇿 **Čeština** | 🇨🇳 [中文](README.zh.md) | 🇷🇺 [Русский](README.ru.md)
 
-<a href="https://git.pvlb.dev/ml-lab/tardits"><img src="https://pvlb.dev/favicon.svg" width="16" height="16" /> Hlavní repo - https://git.pvlb.dev/ml-lab/tardits</a><br>
+<a href="https://git.pvlb.dev/ml-lab/tardits"><img src="https://pvlb.dev/static/img/favicon.svg" width="16" height="16" /> Hlavní repo - https://git.pvlb.dev/ml-lab/tardits</a><br>
 <small><GitHub mirror: <a href="https://github.com/pvlb-dev/tardits" target="_blank">https://github.com/pvlb-dev/tardits</a>></small>
 
 > Toto je český překlad pro v0.3.0. Kanonickým zdrojem je anglický [README.md](README.md); při jakémkoli rozporu platí anglické znění.
@@ -465,7 +465,7 @@ options:
 - [x] **Důkazy z FineWebu:** 11M/33M/45M RAT vs 11M/48M RealGPT, včetně rerunu s opraveným pořadím dat a symetrického ošetření LR: RAT33 3e-4/34k průměr 1.2361 vs Real48 1e-4/36k průměr 1.2355, s o 31 % menším počtem parametrů RAT. Historické řádky RAT L1 jsou před #23; dvojice dlouhých běhů RAT33 je vůči #23 čistá.
 - [x] **Současné nully:** adjacent-copy kontrola v NIAH selhává u RAT i RealGPT; škálování a lepší NIAH testy jsou v běhu, takže zatím neexistuje žádné tvrzení o retrievalu v dlouhém kontextu.
 - [x] **CLI + konfigurace:** `ttrain` / `tgen` pro real, hyper, rat; MLflow tracking.
-- [ ] **PyPI 0.3.0:** přenos do release repozitáře je sledován v #1.
+- [x] **PyPI 0.3.0:** přenos do release repozitáře je sledován v #1.
 
 <br>
 
