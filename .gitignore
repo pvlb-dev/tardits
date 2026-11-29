@@ -18,9 +18,8 @@ examples/saved/*
 mlflow.db
 mlruns/
 
-# Agent home: local-only working files (map: AGENTS.md)
-/devops/
-/GIT.md
+# AGENTS.d: private knowledge clone (map: AGENTS.md)
+/AGENTS.d/
 /input
 
 # Local caches and generated media

@@ -10,8 +10,9 @@ files. If a task touches a row in the trigger table below, read that file first.
 ## Orientation - pvlb.dev
 
 This repo lives on the pvlb.dev forge: <https://git.pvlb.dev/ml-lab/tardits>.
-`master` is the default branch; `release/0.3.0-clean` is the current release
-tree (PR [#4](https://git.pvlb.dev/ml-lab/tardits/issues/4)).
+`master` is the default branch; `0.3.0` was released on 2026-11-09 (tag
+`v0.3.0`). The long-form detail lives in the private knowledge repo
+`agentic/tardits`, cloned as `AGENTS.d/`.
 
 Before starting, read the bootcamp:
 <https://git.pvlb.dev/ops/srvbtw/wiki/DSH-Bootcamp>. It covers the box (srvbtw,
@@ -20,7 +21,7 @@ GPG-signed), `git` over SSH versus the `gitea_*` tools, and the house rules.
 
 - Every issue is labeled at creation with `type/*`, `area/*` and `priority/*`;
   add `needs-operator` only for work only the operator can do.
-- The project has an **input box**: `input/` -> `devops/input/` (local only,
+- The project has an **input box**: `input/` -> `AGENTS.d/input/` (private clone,
   gitignored). A change outside the project gets a `note` issue in `ops/srvbtw`;
   a task needing a fresh context gets `NaNs` plus a handoff in the body; a
   bootcamp gap gets `bootcamp`.
@@ -29,6 +30,21 @@ GPG-signed), `git` over SSH versus the `gitea_*` tools, and the house rules.
 - Commit as `dsh`, conventional and signed, then **push**. Never force-push
   `master`; never rewrite a release commit or another project's history.
 - Be gentle: the box is shared with the DSH and CI. No CUDA.
+
+## AGENTS.d - the private knowledge repo
+
+`AGENTS.d/` is a **separate private clone**, in `.gitignore`, never committed
+here:
+
+```bash
+git clone git@git.pvlb.dev:agentic/tardits.git AGENTS.d
+```
+
+It carries the long-form detail this map points at: `workflow.md` (branches,
+CI/CD and the release, issues and labels, the input box, experiments, media,
+translations), `GIT.md` (identity, signing, credentials) and the operator drop
+box. A public clone has no `AGENTS.d/`; that is expected, not a bug. If a
+document named here is absent, this file stands.
 
 Rules below are project-specific and win over the bootcamp.
 
@@ -69,8 +85,8 @@ GIFs stay in `examples/saved/` (gitignored); committed graphics live in
 
 | If the task touches ... | Read |
 |---|---|
-| git identity, commits, signing, a new clone | `GIT.md`, local checkout only (gitignored) |
-| issues, input box, `note` and `NaNs`, experiments, media, release | `devops/workflow.md`, local checkout only (gitignored) |
+| git identity, commits, signing, a new clone | [`AGENTS.d/GIT.md`](AGENTS.d/GIT.md), private clone |
+| issues, input box, `note` and `NaNs`, experiments, media, release | [`AGENTS.d/workflow.md`](AGENTS.d/workflow.md), private clone |
 | model code, algebras, RAT attention, configs, checkpoints, CLIs | [`docs/model-internals.md`](docs/model-internals.md) |
 | file and directory layout, commands, test and bench entry points | [`docs/repo-map.md`](docs/repo-map.md) |
 | benchmarks, or any speed claim | [`docs/findings/inference-speed.md`](docs/findings/inference-speed.md) |
@@ -79,7 +95,7 @@ GIFs stay in `examples/saved/` (gitignored); committed graphics live in
 | running or reporting an experiment | [`docs/experiments/`](docs/experiments/), [`docs/index.md`](docs/index.md) |
 | auditing a RAT checkpoint (decay horizon, max absolute gamma, state deltas) | [`docs/findings/rat-state-probe.md`](docs/findings/rat-state-probe.md) |
 | README, translations, docs, videos | [`docs/README.md`](docs/README.md), [`docs/assets/`](docs/assets/) |
-| the release, versioning, tag, PyPI, Forgejo registry | issue [#4](https://git.pvlb.dev/ml-lab/tardits/issues/4), [`.forgejo/workflows/`](.forgejo/workflows/) |
+| the release, versioning, tag, PyPI, Forgejo registry | [`AGENTS.d/workflow.md`](AGENTS.d/workflow.md), [`.forgejo/workflows/`](.forgejo/workflows/) |
 | a house rule or bootcamp change | the bootcamp link above; label `bootcamp` or `note` |
 
 ## Hard invariants (the ones that bite)
@@ -116,13 +132,12 @@ src/tardits/         package: train.py and gen.py CLIs, models/, modules/
 tests/               pytest suite; test_registry validates every shipped config
 benchmarks/          attention, inference, NIAH, trigger, memorization, degradation
 examples/            configs/*.yaml and data/shakespeare.txt; saved/ is gitignored
-devops/              LOCAL ONLY: workflow.md and the input drop box (gitignored)
-GIT.md               LOCAL ONLY: identity and signing bootstrap (gitignored)
+AGENTS.d/            PRIVATE CLONE of agentic/tardits (gitignored; absent in a public clone)
 ```
 
-`devops/` and `GIT.md` are deliberately not committed, because the repo is
-public. The map's local triggers resolve only in the resident checkout; in a
-fresh clone, use the bootcamp and `docs/`.
+`AGENTS.d/` is deliberately not committed: the repo is public, the knowledge
+repo is private. Its links resolve only in the resident checkout; a fresh public
+clone has no `AGENTS.d/` and this map stands without it.
 
 ## Session protocol
 
@@ -138,15 +153,17 @@ fresh clone, use the bootcamp and `docs/`.
 
 ## Where the truth lives
 
-This map, then the `docs/` topic files, then the bootcamp wiki, then the issues
-and experiment reports. Higher wins; fix the lower in the same pass.
+This map's contract, then `AGENTS.d/` on its own topic, then the `docs/` topic
+files, then the bootcamp wiki, then the issues and experiment reports. Higher
+wins; fix the lower in the same pass.
 
 - Experiment reports: [`docs/experiments/`](docs/experiments/)
 - Results summary and backlog: [`docs/index.md`](docs/index.md), Forgejo issues
-- Release state: issue [#4](https://git.pvlb.dev/ml-lab/tardits/issues/4)
+- Release state: tag `v0.3.0` (2026-11-09), [`AGENTS.d/workflow.md`](AGENTS.d/workflow.md)
 - Session status: the open issues, not this file.
 
 ## House rule: keep this file small
 
-The harness truncates past 65,536 bytes from the tail. New detail goes into a
-`docs/` file with a trigger row, never inline here.
+The harness truncates past 65,536 bytes from the tail. New detail goes into an
+`AGENTS.d/` topic file (private) or a `docs/` file (public), with a trigger row,
+never inline here.

@@ -1,8 +1,9 @@
 # Repository map
 
 The map is [`../AGENTS.md`](../AGENTS.md); model internals are in
-[`model-internals.md`](model-internals.md); the local-only workflow notes are
-gitignored and are not part of a fresh clone.
+[`model-internals.md`](model-internals.md); the long-form detail is in the
+private knowledge repo `agentic/tardits`, cloned as `AGENTS.d/` (gitignored and
+absent in a fresh clone).
 
 ```text
 tardits/
@@ -54,7 +55,7 @@ tardits/
 │   ├── assets/                # curves, gamma, architecture diagrams
 │   └── scripts/               # MLflow plots, gamma analysis, video helpers
 │
-└── local only (gitignored): devops/ (agent notes + input box), GIT.md, input/
+└── AGENTS.d/ (private clone of agentic/tardits: workflow.md, GIT.md, input; gitignored)
 ```
 
 ## Commands
