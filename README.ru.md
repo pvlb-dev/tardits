@@ -4,7 +4,7 @@
 
 🇬🇧 [English](README.md) | 🇩🇪 [Deutsch](README.de.md) | 🇨🇿 [Čeština](README.cs.md) | 🇨🇳 [中文](README.zh.md) | 🇷🇺 **Русский**
 
-<a href="https://git.pvlb.dev/ml-lab/tardits"><img src="https://pvlb.dev/favicon.svg" width="16" height="16" /> Домашний репозиторий - https://git.pvlb.dev/ml-lab/tardits</a><br>
+<a href="https://git.pvlb.dev/ml-lab/tardits"><img src="https://pvlb.dev/static/img/favicon.svg" width="16" height="16" /> Домашний репозиторий - https://git.pvlb.dev/ml-lab/tardits</a><br>
 <small><Зеркало GitHub: <a href="https://github.com/pvlb-dev/tardits" target="_blank">https://github.com/pvlb-dev/tardits</a>></small>
 
 > Это русский перевод README для версии v0.3.0. Каноническим источником остаётся английский [README.md](README.md); при любых расхождениях ориентируйтесь на него.
@@ -477,7 +477,7 @@ options:
 - [x] **Доказательства на FineWeb:** RAT 11M/33M/45M против RealGPT 11M/48M, включая повторный запуск с исправленным порядком данных и симметричный подход к LR: RAT33 3e-4/34k среднее 1.2361 против Real48 1e-4/36k среднее 1.2355, при этом у RAT на 31% меньше параметров. Исторические строки RAT L1 относятся ко времени до #23; пара длинных запусков RAT33 чиста по #23.
 - [x] **Текущие нулевые результаты:** контроль NIAH на соседнее копирование проваливается и для RAT, и для RealGPT; масштабирование и улучшенные тесты NIAH в работе, поэтому заявлений об извлечении на длинном контексте пока нет.
 - [x] **CLI + конфиги:** `ttrain` / `tgen` для real, hyper, rat; отслеживание в MLflow.
-- [ ] **PyPI 0.3.0:** перенос релизного репозитория отслеживается в #1.
+- [x] **PyPI 0.3.0:** перенос релизного репозитория отслеживается в #1.
 
 <br>
 
