@@ -93,6 +93,7 @@ GIFs stay in `examples/saved/` (gitignored); committed graphics live in
 | long context, NIAH, retrieval claims | [`docs/findings/niah-pilot.md`](docs/findings/niah-pilot.md), [`docs/findings/niah-fineweb.md`](docs/findings/niah-fineweb.md) |
 | GPU/T4 throughput and memory measurements | [`docs/findings/gpu-probe.md`](docs/findings/gpu-probe.md) |
 | running or reporting an experiment | [`docs/experiments/`](docs/experiments/), [`docs/index.md`](docs/index.md) |
+| 0.4 text diffusion, the diffusion core, blockwise O(1) generation | [`AGENTS.d/text-diffusion.md`](AGENTS.d/text-diffusion.md), private clone |
 | auditing a RAT checkpoint (decay horizon, max absolute gamma, state deltas) | [`docs/findings/rat-state-probe.md`](docs/findings/rat-state-probe.md) |
 | README, translations, docs, videos | [`docs/README.md`](docs/README.md), [`docs/assets/`](docs/assets/) |
 | the release, versioning, tag, PyPI, Forgejo registry | [`AGENTS.d/workflow.md`](AGENTS.d/workflow.md), [`.forgejo/workflows/`](.forgejo/workflows/) |
