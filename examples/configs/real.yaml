@@ -5,7 +5,7 @@ model:
   arch: real  # real | hyper | rat
   level: 0 # Real - 0 is invalid with complex models
   block_size: 64
-  n_head: 8
+  n_head: 24
   n_embd: 96
   n_layer: 4
   dropout: 0.2
@@ -14,9 +14,9 @@ trainer:
   batch_size: 32
   max_iters: 5000
   eval_interval: 500
-  learning_rate: 0.0005
-  eval_iters: 200
-  save_interval: 100
+  learning_rate: 0.1
+  eval_iters: 20
+  save_interval: 500
   checkpoint: "examples/saved/RealGPT.pt"
 
 mlflow:

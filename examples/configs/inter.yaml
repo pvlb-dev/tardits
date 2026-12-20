@@ -7,7 +7,7 @@ model:
   arch: rat # real | hyper | rat
   level: 1 # Complex
   block_size: 128
-  n_head: 4
+  n_head: 16
   n_embd: 64
   n_layer: 4
   dropout: 0.2
@@ -16,8 +16,8 @@ trainer:
   batch_size: 32
   max_iters: 120
   eval_interval: 500
-  learning_rate: 0.001
-  eval_iters: 200
+  learning_rate: 0.5
+  eval_iters: 20
   save_interval: 0
   checkpoint: "examples/saved/test.pt"
 

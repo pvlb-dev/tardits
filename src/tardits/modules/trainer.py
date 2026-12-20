@@ -15,7 +15,7 @@ class TrainerConfig:
     # same trainer seed see exactly the same training and eval batches.
     seed: int = 1337
     eval_interval: int = 500
-    learning_rate: float = 3e-4
+    learning_rate: float = 0.1
     # SGraDeMom: SGD momentum only. No weight decay, no second moment.
     momentum: float = 0.9
     # RAT only: project |gamma| back onto the unit ball after each step so a
