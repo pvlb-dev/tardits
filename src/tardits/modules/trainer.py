@@ -4,6 +4,7 @@ import numpy as np
 import torch
 
 from tardits.modules.logging import ConsoleLogger
+from tardits.modules.optim import SGraDeMom
 
 
 @dataclass
@@ -15,7 +16,8 @@ class TrainerConfig:
     seed: int = 1337
     eval_interval: int = 500
     learning_rate: float = 3e-4
-    weight_decay: float = 0.01
+    # SGraDeMom: SGD momentum only. No weight decay, no second moment.
+    momentum: float = 0.9
     # RAT only: project |gamma| back onto the unit ball after each step so a
     # learned decay can never become a gain. 1.0 keeps the recurrence stable at
     # any context length; existing checkpoints are unaffected until trained.
@@ -38,10 +40,10 @@ class Trainer:
         self.model = model
         self.train_data = train_data
         self.val_data = val_data
-        self.optimizer = torch.optim.AdamW(
+        self.optimizer = SGraDeMom(
             model.parameters(),
             lr=config.learning_rate,
-            weight_decay=config.weight_decay,
+            momentum=config.momentum,
         )
 
         self.device = next(model.parameters()).device

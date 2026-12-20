@@ -1,6 +1,7 @@
 from .trainer import Trainer, TrainerConfig
 from .base import get_device, LMCoreMixin
 from .logging import MLFlowConfig
+from .optim import SGraDeMom
 from .core import (
     SAIL,
     GyRoPE,
@@ -18,6 +19,7 @@ __all__ = [
     "Trainer",
     "TrainerConfig",
     "MLFlowConfig",
+    "SGraDeMom",
     "SAIL",
     "GyRoPE",
     "LMCoreMixin",

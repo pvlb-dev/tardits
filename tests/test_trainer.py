@@ -11,20 +11,21 @@ sys.path.insert(0, _REPO_ROOT)
 sys.path.insert(0, os.path.join(_REPO_ROOT, "src"))
 
 from tardits.models import ModelConfig, RAT  # noqa: E402
-from tardits.modules import Trainer, TrainerConfig  # noqa: E402
+from tardits.modules import SGraDeMom, Trainer, TrainerConfig  # noqa: E402
 
 
 class TestTrainerConfig(unittest.TestCase):
-    def test_weight_decay_reaches_optimizer(self):
+    def test_default_optimizer_is_sgrademom(self):
         cfg = ModelConfig(
             level=1, block_size=8, vocab_size=16, n_head=2, n_embd=8, n_layer=1
         )
         model = RAT(cfg)
         data = torch.zeros(64, dtype=torch.long)
-        trainer = Trainer(
-            TrainerConfig(weight_decay=0.05, checkpoint=""), model, data, data
-        )
-        self.assertAlmostEqual(trainer.optimizer.param_groups[0]["weight_decay"], 0.05)
+        trainer = Trainer(TrainerConfig(checkpoint=""), model, data, data)
+        self.assertIsInstance(trainer.optimizer, SGraDeMom)
+        group = trainer.optimizer.param_groups[0]
+        self.assertNotIn("weight_decay", group)
+        self.assertEqual(group["momentum"], 0.9)
 
     def test_gamma_magnitude_is_capped(self):
         cfg = ModelConfig(
