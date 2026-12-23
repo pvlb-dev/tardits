@@ -5,6 +5,10 @@ FineWeb experiments, decay/`gamma` analysis, and the generation-speed measuremen
 Plain Markdown + PNGs, so it works both as a Forgejo directory and as an Obsidian
 vault (open `docs/` as the vault, or link this folder into an existing vault).
 
+`master` is currently **0.4-dev**: SGraDeMom is the training optimizer and the
+context-length eval is in the MLflow logger; the text diffusion lives in
+`ml-lab/tardiff` and is not merged yet. The results below are the 0.3.0 release.
+
 ## Start here
 
 - [README](../README.md) - the research narrative, architecture and install/quickstart.

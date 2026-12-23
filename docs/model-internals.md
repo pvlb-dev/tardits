@@ -94,11 +94,7 @@ out_t = (S_t ⊗ q_t) · scale             # recall
   kernel is the symmetric `S_t = Σ_s γ^{|t−s|} A_s = scan(A)_t + scan(A.flip)_t.flip − A_t`
   (no RoPE needed), full-window only (≤ the scan chunk), and generation/recurrent
   state are rejected (`RAT.generate/step/prefill` raise). Reversal-equivariance is
-  tested for levels 1–4; see #24 and
-  the dagoRAT port notes (research tree).
-- **Bidirectional mode** is documented above; the dagoRAT write-up is digested
-  in the dagoRAT port notes (research tree) and
-  the feature is tracked as #24.
+  tested for levels 1–4; see #24.
 - Inference prefill is `RAT.prefill`: a **chunked** scan (chunk bounded by the
   trained `|gamma|`) with the state carried between chunks, plus a forced de
   Moivre branch for level 1. It matches `_warm_states` and is much faster than
@@ -127,29 +123,31 @@ model:
   arch: rat           # real | hyper | rat  (optional; legacy: level<1 ? real : hyper)
   level: 1
   block_size: 128     # training window
-  n_head: 12
+  n_head: 21
   n_embd: 84
-  n_layer: 8
+  n_layer: 4
   dropout: 0.2        # real/hyper on softmax weights; RAT on attention output
   norm: branch        # RealGPT only: branch (default) | pre
   bidirectional: false # RAT only: symmetric decay for diffusion; generation disabled
 trainer:
   batch_size: 32
-  max_iters: 5000
+  max_iters: 2000
   eval_interval: 500
-  learning_rate: 0.0005
-  weight_decay: 0.01  # AdamW
+  learning_rate: 0.3
+  momentum: 0.9       # SGraDeMom: SGD + momentum, no weight decay, no second moment
   gamma_max: 1.0      # RAT only: project |gamma| <= 1 after each step
   seed: 1337          # data-order RNG, independent of model init
-  eval_iters: 200
-  save_interval: 0
+  eval_iters: 20
+  save_interval: 500
   checkpoint: "examples/saved/shakespeare/rat_l1.pt"
 mlflow:               # logging only enabled when `experiment` is non-empty
-  experiment: "tardits-0.3.0-shakespeare"
-  run_name: "rat-l1-84x8-h12"
+  experiment: "tardits-shakespeare"
+  run_name: "rat-l1-84x4-h21"
   tags: {dataset: shakespeare, seed: "1337"}
   log_interval: 10
   deep_log_interval: 0
+  context_eval_interval: 500   # own interval; 0 disables the context-length eval
+  context_eval_target: 128     # clipped to block_size // 2
   system_metrics: false
 data:
   input_path: "examples/data/shakespeare.txt"
@@ -160,6 +158,42 @@ Shipped configs (validated by `tests/test_registry.py`): `complex`,
 `quaternion`, `octonion`, `sedenion` → `hyper`; `rat`, `inter` → `rat`;
 `real` → `real`. Tokenization is **char-level**: the vocab is built at train
 time and written to `data.vocab_save_path`; generation re-reads it.
+
+### Optimizer
+
+`Trainer` uses **SGraDeMom** (`src/tardits/modules/optim.py`): SGD with momentum
+(default 0.9), no weight decay and no second moment. It is the only optimizer in
+the training path; `TrainerConfig` has `learning_rate`, `momentum` and
+`gamma_max`, and no `weight_decay` field. `SGraDeMom` deliberately exposes no
+weight-decay parameter. The shipped examples use the LinA-measured defaults
+(head_size 4, RAT 4 layers / 21 heads, 2k iters, lr 0.1-0.5; ~15 min CPU each);
+the research variants (optimizer selector, Nesterov, gradient noise, AdamW0
+control) live in the research branches, not in this package. `gamma_max` still
+projects `|gamma|` onto the unit ball after each step; set it to 0 to disable that
+projection in a research arm. The historical experiment reports and benchmarks
+that used AdamW are archival; they are not the `Trainer` path.
+
+### Context-length deep-eval
+
+`MLFlowLogger._log_context_eval` is an opt-in causal next-token eval
+(`mlflow.context_eval_interval`, default 0 = off; its own interval, separate from
+`deep_log_interval`). For each held-out window it takes the last
+`context_eval_target` tokens (default 128, clipped to `block_size // 2`) as the
+target, feeds `context(k) + target[:-1]` and scores CE only on `target[1:]`.
+The target sequence is identical for every `k`; `k` comes from
+`context_eval_lengths` and is clipped to `block_size - target`. Metrics:
+`context_eval/k_<k>/ce` and `context_eval/gain_0_to_max`. On a block-128 model
+the target clips to 64 and the evaluated context stops at 64.
+
+The eval assumes a causal forward. For `model.bidirectional: true` (the RAT
+diffusion denoiser) it is skipped: the symmetric kernel would expose the target
+tokens at the next input positions and the CE would be leakage. The diffusion
+model needs its own context metric. The eval saves and restores the model's
+train/eval mode in a `finally` block. Cost: one forward per (window, k); the
+100M research protocol (8 windows x 10 lengths) took ~6 minutes on CPU per
+curve, so set the interval deliberately (the examples use 500; a 100M run should
+use its own large interval). `deep_log_interval` remains the phase-interference
+cycle.
 
 ### Model selection
 
@@ -219,11 +253,13 @@ because the config is a dataclass.
 7. **Level-1 attention cost scales as `n_embd² / n_head`.** The memory is
    `[B, n_head, T, head_size, head_size, hyper_dim]`, so cost is
    `B·T·n_embd²/n_head` with `head_size = n_embd/n_head`: **more heads is
-   quadratically cheaper at ~unchanged params**. Measured on `rat.yaml`
-   (n_embd=84, T=128, 8 layers, CPU): n_head 6 ≈ 2013 ms/iter, n_head 12 ≈
-   972 ms/iter. `head_size² ≈ block_size` is the crossover; 12 heads
-   (head_size 7) is the current sweet spot. Reproduce:
-   `.venv/bin/python benchmarks/bench_attention.py -c examples/configs/rat.yaml`.
+   quadratically cheaper at ~unchanged params**. Measured on the 0.3.0
+   `rat.yaml` (n_embd=84, T=128, 8 layers, CPU): n_head 6 ≈ 2013 ms/iter,
+   n_head 12 ≈ 972 ms/iter; `head_size² ≈ block_size` is the crossover. The 0.4
+   examples use head_size 4 (21 heads at n_embd=84) after the LinA micro-sweep,
+   inside the ~15-min CPU budget; re-run
+   `.venv/bin/python benchmarks/bench_attention.py -c examples/configs/rat.yaml`
+   on the shipped config for current timings.
 8. **Adding a config key.** `model:` keys are splatted into `ModelConfig(**…)`:
    a selector must be popped (like `arch`), a hyperparameter must be a dataclass
    field, or `ttrain` fails with `unexpected keyword argument`.
@@ -260,3 +296,14 @@ because the config is a dataclass.
     [`findings/inference-speed.md`](findings/inference-speed.md). Beyond 128 is
     speed-only - NIAH is a clean null
     (#20).
+17. **SGraDeMom is the training optimizer.** `Trainer` uses SGD with momentum
+    (default 0.9), no weight decay and no second moment; `TrainerConfig` has
+    `learning_rate`, `momentum`, `gamma_max`, and no `weight_decay`. Don't add
+    AdamW or a decay term back without an explicit decision; the research
+    variants (selector, Nesterov, noise, AdamW0 control) stay in LinA. The
+    historical AdamW reports and benchmarks are archival.
+18. **The context-length eval is causal.** `MLFlowLogger._log_context_eval`
+    scores next-token CE; skip it for `model.bidirectional: true` (the target is
+    visible in a non-causal forward). Target 128 clipped to `block_size // 2`;
+    `context_eval_interval` (default 0) is separate from `deep_log_interval`;
+    the eval restores the model's train/eval mode and runs under `no_grad`.

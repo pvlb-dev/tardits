@@ -29,11 +29,13 @@ tardits/
 │       ├── core.py            # Cayley-Dickson algebra + hypercomplex layers
 │       ├── base.py            # get_device(), LMCoreMixin
 │       ├── trainer.py         # Trainer + TrainerConfig
-│       └── logging.py         # Console/MLflow loggers
+│       ├── optim.py           # SGraDeMom: SGD + momentum, no weight decay/second moment
+│       └── logging.py         # Console/MLflow loggers (incl. context-length eval)
 │
-├── tests/                     # unittest/pytest suite (60 tests)
+├── tests/                     # unittest/pytest suite (72 tests)
 │   ├── test_core.py, test_config.py, test_dropout.py, test_gyrope.py
 │   ├── test_hyperlinear.py, test_rat_equivalence.py, test_real.py
+│   ├── test_optim.py, test_trainer.py, test_logging.py
 │   └── test_registry.py       # validates every shipped config
 │
 ├── benchmarks/

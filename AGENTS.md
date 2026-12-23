@@ -10,9 +10,11 @@ files. If a task touches a row in the trigger table below, read that file first.
 ## Orientation - pvlb.dev
 
 This repo lives on the pvlb.dev forge: <https://git.pvlb.dev/ml-lab/tardits>.
-`master` is the default branch; `0.3.0` was released on 2026-11-09 (tag
-`v0.3.0`). The long-form detail lives in the private knowledge repo
-`agentic/tardits`, cloned as `AGENTS.d/`.
+`master` is the default branch; the latest release is `0.3.0` (2026-11-09, tag
+`v0.3.0`). `master` is **0.4-dev**: SGraDeMom and the context-length eval are
+merged; text diffusion lives in `ml-lab/tardiff`; `0.4.0` is tagged when the
+text diffusion and the RAT paper are ready (no rc). The long-form detail lives
+in the private knowledge repo `agentic/tardits`, cloned as `AGENTS.d/`.
 
 Before starting, read the bootcamp:
 <https://git.pvlb.dev/ops/srvbtw/wiki/DSH-Bootcamp>. It covers the box (srvbtw,
@@ -42,9 +44,10 @@ git clone git@git.pvlb.dev:agentic/tardits.git AGENTS.d
 
 It carries the long-form detail this map points at: `workflow.md` (branches,
 CI/CD and the release, issues and labels, the input box, experiments, media,
-translations), `GIT.md` (identity, signing, credentials) and the operator drop
-box. A public clone has no `AGENTS.d/`; that is expected, not a bug. If a
-document named here is absent, this file stands.
+translations), `optimizer.md` (SGraDeMom and the 0.4 sequencing),
+`context-eval.md` (the causal context-length eval), `GIT.md` (identity, signing,
+credentials) and the operator drop box. A public clone has no `AGENTS.d/`; that
+is expected, not a bug. If a document named here is absent, this file stands.
 
 Rules below are project-specific and win over the bootcamp.
 
@@ -74,7 +77,7 @@ Char-level tokenizer, Python >= 3.13, `src/` layout, CPU-first. `ttrain` and
 UV_CACHE_DIR="$PWD/.uv-cache" uv sync --extra mlflow --locked
 .venv/bin/ttrain -c examples/configs/rat.yaml
 .venv/bin/tgen   -c examples/configs/rat.yaml -p "To be or not to be" -l 200
-.venv/bin/pytest -q            # 60 tests; unittest discover also works
+.venv/bin/pytest -q            # 72 tests; unittest discover also works
 ```
 
 MLflow is optional: without the extra the logger no-ops. Checkpoints, MP4s and
@@ -94,6 +97,8 @@ GIFs stay in `examples/saved/` (gitignored); committed graphics live in
 | GPU/T4 throughput and memory measurements | [`docs/findings/gpu-probe.md`](docs/findings/gpu-probe.md) |
 | running or reporting an experiment | [`docs/experiments/`](docs/experiments/), [`docs/index.md`](docs/index.md) |
 | 0.4 text diffusion, the diffusion core, blockwise O(1) generation | [`AGENTS.d/text-diffusion.md`](AGENTS.d/text-diffusion.md), private clone |
+| training optimizer, SGraDeMom, weight decay, optimizer state | [`AGENTS.d/optimizer.md`](AGENTS.d/optimizer.md), private clone |
+| context-length eval, MLFlowLogger deep eval | [`AGENTS.d/context-eval.md`](AGENTS.d/context-eval.md), private clone |
 | auditing a RAT checkpoint (decay horizon, max absolute gamma, state deltas) | [`docs/findings/rat-state-probe.md`](docs/findings/rat-state-probe.md) |
 | README, translations, docs, videos | [`docs/README.md`](docs/README.md), [`docs/assets/`](docs/assets/) |
 | the release, versioning, tag, PyPI, Forgejo registry | [`AGENTS.d/workflow.md`](AGENTS.d/workflow.md), [`.forgejo/workflows/`](.forgejo/workflows/) |
@@ -122,6 +127,16 @@ GIFs stay in `examples/saved/` (gitignored); committed graphics live in
    either a dataclass field or popped before `ModelConfig(**cfg)`.
 7. **`tardits` is a namespace package** resolving to `src/tardits`; no model code
    at the repo root.
+8. **SGraDeMom is the training optimizer.** `Trainer` uses SGD with momentum
+   (0.9), no weight decay, no second moment; `TrainerConfig` has
+   `learning_rate`, `momentum`, `gamma_max`, and no `weight_decay`. Don't add
+   AdamW or a decay term back without an explicit decision; the research
+   variants stay in LinA. `SGraDeMom` in `src/tardits/modules/optim.py` is the
+   example.
+9. **The context-length eval is causal.** `MLFlowLogger._log_context_eval` is
+   next-token CE; skip it for `model.bidirectional: true` (the 0.4 diffusion
+   denoiser). Target 128 clipped to `block_size // 2`; own
+   `context_eval_interval` (0 = off), separate from `deep_log_interval`.
 
 ## Repo layout
 
@@ -160,7 +175,7 @@ wins; fix the lower in the same pass.
 
 - Experiment reports: [`docs/experiments/`](docs/experiments/)
 - Results summary and backlog: [`docs/index.md`](docs/index.md), Forgejo issues
-- Release state: tag `v0.3.0` (2026-11-09), [`AGENTS.d/workflow.md`](AGENTS.d/workflow.md)
+- Release state: latest tag `v0.3.0` (2026-11-09); `master` is 0.4-dev, `0.4.0` not tagged; [`AGENTS.d/workflow.md`](AGENTS.d/workflow.md)
 - Session status: the open issues, not this file.
 
 ## House rule: keep this file small
