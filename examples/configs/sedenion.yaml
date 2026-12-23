@@ -23,6 +23,7 @@ mlflow:
   experiment: ""
   log_interval: 10
   deep_log_interval: 0
+  context_eval_interval: 500
   system_metrics: false
 
 data:

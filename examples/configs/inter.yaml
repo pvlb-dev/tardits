@@ -25,6 +25,7 @@ mlflow:
   experiment: "interference"
   log_interval: 1
   deep_log_interval: 1
+  context_eval_interval: 500
   system_metrics: false
 
 data:

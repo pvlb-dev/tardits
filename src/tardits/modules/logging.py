@@ -20,10 +20,12 @@ class MLFlowConfig:
     log_interval: int = 10
     deep_log_interval: int = 100
     # Context-length deep-eval: held-out windows, target tokens scored for
-    # varying amounts of preceding context. Runs in the deep-eval cycle.
+    # varying amounts of preceding context. Own interval (0 disables), separate
+    # from the phase-interference deep eval; skipped for bidirectional models.
     context_eval_windows: int = 8
-    context_eval_target: int = 32
+    context_eval_target: int = 128
     context_eval_lengths: tuple[int, ...] = (0, 8, 16, 32, 64, 96, 128, 256, 512, 1024, 1536, 1920)
+    context_eval_interval: int = 0
     system_metrics: bool = False
 
 
@@ -237,20 +239,25 @@ class MLFlowLogger:
 
     @torch.no_grad()
     def _log_context_eval(self, trainer):
-        """Log next-token CE vs available context length (deep-eval).
+        """Log causal next-token CE vs available context length.
 
         Uses fixed held-out windows from ``trainer.val_data``.  For each context
         length k, the target is the last ``target`` tokens and CE is scored only
         on ``target[1:]``; the target tokens are identical for every k.  k is
         clipped to the model block size, so this also works for block64/128.
+        Skipped for bidirectional models: the forward is non-causal and the
+        target tokens would be visible at the next input positions.
         """
         if not mlflow:
             return
         model = trainer.model
+        config = getattr(model, "config", None)
+        if getattr(config, "bidirectional", False):
+            return
         val = getattr(trainer, "val_data", None)
         if val is None or len(val) == 0:
             return
-        block = int(getattr(model.config, "block_size", 0))
+        block = int(getattr(config, "block_size", 0))
         if block < 4:
             return
         target = max(2, min(int(self.config.context_eval_target), block // 2))
@@ -269,31 +276,34 @@ class MLFlowLogger:
         else:
             positions = [int(i * (len(val) - win_len) / (n - 1)) for i in range(n)]
         device = getattr(trainer, "device", "cpu")
+        was_training = model.training
         model.eval()
         ctx_losses = {k: [] for k in lengths}
-        for pos in positions:
-            window = torch.as_tensor(val[pos:pos + win_len], dtype=torch.long).to(device)
-            target_tokens = window[-target:]
-            for k in lengths:
-                context = window[-(k + target):-target] if k > 0 else window[0:0]
-                inp = torch.cat([context, target_tokens[:-1]]).unsqueeze(0)
-                logits = model(inp)
-                if isinstance(logits, tuple):
-                    logits = logits[0]
-                loss = torch.nn.functional.cross_entropy(
-                    logits[0, k:k + target - 1], target_tokens[1:]
+        try:
+            for pos in positions:
+                window = torch.as_tensor(val[pos:pos + win_len], dtype=torch.long).to(device)
+                target_tokens = window[-target:]
+                for k in lengths:
+                    context = window[-(k + target):-target] if k > 0 else window[0:0]
+                    inp = torch.cat([context, target_tokens[:-1]]).unsqueeze(0)
+                    logits = model(inp)
+                    if isinstance(logits, tuple):
+                        logits = logits[0]
+                    loss = torch.nn.functional.cross_entropy(
+                        logits[0, k:k + target - 1], target_tokens[1:]
+                    )
+                    ctx_losses[k].append(float(loss))
+            means = {k: sum(v) / len(v) for k, v in ctx_losses.items()}
+            for k, value in means.items():
+                mlflow.log_metric(f"context_eval/k_{k}/ce", value, step=trainer.step)
+            if 0 in means and len(lengths) > 1:
+                mlflow.log_metric(
+                    "context_eval/gain_0_to_max",
+                    means[0] - means[lengths[-1]],
+                    step=trainer.step,
                 )
-                ctx_losses[k].append(float(loss))
-        model.train()
-        means = {k: sum(v) / len(v) for k, v in ctx_losses.items()}
-        for k, value in means.items():
-            mlflow.log_metric(f"context_eval/k_{k}/ce", value, step=trainer.step)
-        if 0 in means and len(lengths) > 1:
-            mlflow.log_metric(
-                "context_eval/gain_0_to_max",
-                means[0] - means[lengths[-1]],
-                step=trainer.step,
-            )
+        finally:
+            model.train(was_training)
 
     def on_step(self, trainer, loss):
         if not mlflow:
@@ -310,6 +320,11 @@ class MLFlowLogger:
                 self._log_phase_interference(trainer)
             except Exception as e:
                 print(f"⚠️ Deep Eval Interference Plot skipped: {e}")
+
+        if (
+            self.config.context_eval_interval > 0
+            and trainer.step % self.config.context_eval_interval == 0
+        ):
             try:
                 self._log_context_eval(trainer)
             except Exception as e:
