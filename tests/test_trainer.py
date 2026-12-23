@@ -65,6 +65,27 @@ class TestTrainerConfig(unittest.TestCase):
         self.assertTrue(torch.equal(xa, xb))
         self.assertTrue(torch.equal(ya, yb))
 
+    def test_sgrademom_step_on_complex_rat(self):
+        cfg = ModelConfig(
+            level=1, block_size=8, vocab_size=16, n_head=2, n_embd=8, n_layer=1
+        )
+        model = RAT(cfg)
+        data = torch.zeros(64, dtype=torch.long)
+        trainer = Trainer(
+            TrainerConfig(
+                checkpoint="",
+                max_iters=1,
+                eval_interval=100,
+                save_interval=0,
+            ),
+            model,
+            data,
+            data,
+        )
+        trainer.run()
+        self.assertEqual(trainer.step, 1)
+        self.assertTrue(all(torch.isfinite(p).all() for p in model.parameters()))
+
     def test_empty_checkpoint_is_allowed(self):
         cfg = ModelConfig(
             level=1, block_size=8, vocab_size=16, n_head=2, n_embd=8, n_layer=1

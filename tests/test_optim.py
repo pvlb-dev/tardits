@@ -28,6 +28,20 @@ class TestSGraDeMom(unittest.TestCase):
             ref.step()
         self.assertTrue(torch.allclose(a.detach(), b.detach(), atol=1e-6))
 
+    def test_complex_parameter_matches_torch_sgd(self):
+        torch.manual_seed(0)
+        a = torch.nn.Parameter(torch.randn(4, dtype=torch.complex64))
+        b = torch.nn.Parameter(a.detach().clone())
+        new = SGraDeMom([a], lr=0.1, momentum=0.9)
+        ref = torch.optim.SGD([b], lr=0.1, momentum=0.9, weight_decay=0.0)
+        for _ in range(3):
+            ga = torch.randn(4, dtype=torch.complex64)
+            a.grad = ga
+            b.grad = ga.clone()
+            new.step()
+            ref.step()
+        self.assertTrue(torch.allclose(a.detach(), b.detach(), atol=1e-6))
+
     def test_no_momentum_has_no_state_and_no_weight_decay(self):
         a = torch.nn.Parameter(torch.zeros(8))
         opt = SGraDeMom([a], lr=0.1, momentum=0.0)
